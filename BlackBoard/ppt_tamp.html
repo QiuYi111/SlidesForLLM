@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand-drawn Presentation</title>
+    <!-- 引入手写字体 (Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 核心样式配置 --- */
+        :root {
+            --bg-board: #2b2d42;      /* 黑板底色 */
+            --grid-line: rgba(255, 255, 255, 0.05);
+            --text-chalk: #edf2f4;    /* 粉笔白 */
+            --text-muted: #8d99ae;
+            --accent-yellow: #f4d35e; /* 高亮黄 */
+            --accent-blue: #8ecae6;   /* 强调蓝 */
+            --accent-pink: #f08080;   /* 警告/边框红 */
+            --font-title: 'Permanent Marker', cursive;
+            --font-body: 'Patrick Hand', cursive;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: var(--font-body);
+            background-color: var(--bg-board);
+            color: var(--text-chalk);
+            overflow: hidden; height: 100vh; width: 100vw;
+            /* 方格纸背景纹理 */
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* --- 幻灯片容器与动画 --- */
+        .slide-container {
+            position: relative; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .slide {
+            position: absolute; width: 85%; height: 85%;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            display: flex; flex-direction: column;
+            /* 默认微歪，模拟手放纸张 */
+            transform: rotate(-1deg) scale(0.95);
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .slide.active {
+            opacity: 1; visibility: visible; pointer-events: all; z-index: 10;
+            transform: rotate(0deg) scale(1);
+        }
+
+        /* --- 文字排印 --- */
+        h1 {
+            font-family: var(--font-title); font-size: 4rem;
+            color: var(--accent-yellow); text-shadow: 3px 3px 0 #000;
+            margin: 0 0 1rem 0; transform: rotate(-1.5deg);
+        }
+        h2 {
+            font-family: var(--font-title); font-size: 2.5rem; color: var(--text-chalk);
+            border-bottom: 3px dashed var(--accent-blue);
+            display: inline-block; margin-bottom: 30px;
+        }
+        h3 {
+            font-size: 1.8rem; color: var(--accent-blue);
+            margin: 0 0 15px 0; text-decoration: underline wavy;
+        }
+        p, li { font-size: 1.5rem; line-height: 1.5; }
+        strong { color: var(--accent-yellow); font-weight: normal; }
+
+        /* --- 列表组件 --- */
+        ul { list-style: none; padding: 0; }
+        li {
+            margin-bottom: 15px; padding-left: 30px; position: relative;
+            opacity: 0; transform: translateX(-10px) rotate(1deg);
+            transition: all 0.4s ease;
+        }
+        li::before {
+            content: "➜"; color: var(--accent-pink);
+            position: absolute; left: 0; top: 2px;
+        }
+        .slide.active li.visible { opacity: 1; transform: translateX(0) rotate(0deg); }
+
+        /* --- 布局组件 --- */
+        /* 双栏布局 */
+        .content-split {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 50px; height: 100%;
+        }
+        /* 单栏居中布局 */
+        .content-center {
+            display: flex; flex-direction: column; align-items: center; height: 100%;
+        }
+
+        /* 手绘卡片框 */
+        .col {
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid var(--text-muted);
+            /* 核心：不规则圆角 */
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.2);
+            display: flex; flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+        .col:hover { transform: scale(1.02) rotate(-0.5deg); border-color: var(--text-chalk); }
+
+        /* 荧光笔高亮 */
+        .highlight {
+            background: linear-gradient(100deg, transparent 5%, rgba(240, 128, 128, 0.4) 10%, rgba(240, 128, 128, 0.6) 90%, transparent 95%);
+            padding: 0 8px; border-radius: 20px;
+            transform: skewX(-10deg); display: inline-block;
+        }
+
+        /* 图片占位符 */
+        .figure-placeholder {
+            width: 100%; flex-grow: 1; min-height: 200px;
+            border: 3px dashed var(--accent-pink); border-radius: 20px;
+            display: flex; justify-content: center; align-items: center;
+            color: var(--accent-pink); font-family: var(--font-title); font-size: 1.5rem;
+            background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(240, 128, 128, 0.05) 10px, rgba(240, 128, 128, 0.05) 20px);
+            margin-top: 20px; transform: rotate(0.5deg);
+        }
+
+        /* 封面圆圈 */
+        .meta-circle {
+            border: 3px solid var(--accent-blue);
+            border-radius: 50% 40% 60% 30% / 30% 60% 40% 60%;
+            padding: 40px; margin-top: 40px;
+            animation: breathe 4s infinite ease-in-out;
+            text-align: center;
+        }
+        @keyframes breathe {
+            0%, 100% { border-radius: 50% 40% 60% 30% / 30% 60% 40% 60%; }
+            50% { border-radius: 40% 60% 30% 60% / 60% 30% 60% 40%; }
+        }
+
+        /* 页脚 */
+        .footer { position: absolute; bottom: 20px; right: 30px; font-family: var(--font-title); font-size: 1.5rem; color: var(--text-muted); transform: rotate(-5deg); }
+        .progress-bar { position: absolute; bottom: 10px; left: 10px; height: 6px; background: var(--accent-yellow); width: 0%; border-radius: 10px; transition: width 0.3s ease; box-shadow: 0 0 5px var(--accent-yellow); opacity: 0.7; }
+        .title-slide { text-align: center; justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progress"></div>
+    <div class="slide-container" id="slide-root">
+
+        <!-- ================== 这里是内容区域 ================== -->
+        <!-- 所有的 slide div 都应该放在这里 -->
+        
+        <!-- Slide 1: 封面示例 -->
+        <div class="slide active title-slide">
+            <h1>Hand-Drawn Template</h1>
+            <h3>Your Subtitle Goes Here</h3>
+            <div class="meta-circle">
+                <p><strong>Presenter:</strong> [Your Name]</p>
+            </div>
+            <p style="margin-top:40px; font-size:1.2rem; color:var(--text-muted)">(Press Arrow Keys)</p>
+        </div>
+
+        <!-- Slide 2: 双栏布局示例 -->
+        <div class="slide">
+            <h2>Agenda / Overview</h2>
+            <div class="content-split">
+                <div class="col">
+                    <h3>Topic One</h3>
+                    <ul>
+                        <li>Key point <span class="highlight">highlighted</span>.</li>
+                        <li>Another interesting fact.</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <h3>Topic Two</h3>
+                    <div class="figure-placeholder">Image Placeholder</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ================== 内容区域结束 ================== -->
+
+    </div>
+    <div class="footer"><span id="page-indicator">1 / 2</span></div>
+
+    <script>
+        // 初始化逻辑
+        const slideRoot = document.getElementById('slide-root');
+        let slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+        const pageIndicator = document.getElementById('page-indicator');
+        let currentSlide = 0;
+
+        function updateSlide(index) {
+            // 重新获取 slides (以防动态添加)
+            slides = document.querySelectorAll('.slide');
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) {
+                    slide.classList.add('active');
+                    const items = slide.querySelectorAll('li');
+                    items.forEach(item => item.classList.remove('visible'));
+                    setTimeout(() => {
+                        items.forEach((item, k) => {
+                            setTimeout(() => item.classList.add('visible'), k * 150 + 100);
+                        });
+                    }, 200);
+                }
+            });
+            const progress = ((index + 1) / slides.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            pageIndicator.innerText = `${index + 1} / ${slides.length}`;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            slides = document.querySelectorAll('.slide');
+            if (['ArrowRight', ' ', 'Enter', 'PageDown'].includes(e.key)) {
+                if (currentSlide < slides.length - 1) currentSlide++;
+            } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+                if (currentSlide > 0) currentSlide--;
+            }
+            updateSlide(currentSlide);
+        });
+        updateSlide(0);
+    </script>
+</body>
+</html>

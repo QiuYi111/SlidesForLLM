@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formal Presentation Template</title>
+    
+    <!-- 引入专业字体: Playfair Display (标题/衬线) + Inter (正文/无衬线) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* --- 商务配色体系 --- */
+            --bg-page: #ffffff;
+            --bg-accent: #f8f9fa; /* 极淡的灰，用于区分区块 */
+            
+            --text-primary: #1e293b; /* 深蓝灰，比纯黑更高级 */
+            --text-secondary: #64748b;
+            
+            --brand-color: #0f172a;   /* 核心主色：午夜蓝 */
+            --accent-color: #c2410c;  /* 强调色：焦糖橙/红 (克制使用) */
+            --border-line: #e2e8f0;
+            
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            overflow: hidden; height: 100vh; width: 100vw;
+        }
+
+        /* --- 顶栏与底栏 --- */
+        .header-bar {
+            position: absolute; top: 0; left: 0; width: 100%; height: 6px;
+            background: var(--brand-color); z-index: 100;
+        }
+        
+        .footer-bar {
+            position: absolute; bottom: 30px; left: 40px; right: 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.85rem; color: var(--text-secondary);
+            border-top: 1px solid var(--border-line);
+            padding-top: 15px; z-index: 100;
+        }
+
+        /* --- 幻灯片容器 --- */
+        .slide-container {
+            position: relative; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .slide {
+            position: absolute; 
+            width: 80%; max-width: 1200px; 
+            height: 70%; /* 留出头尾空间 */
+            opacity: 0; visibility: hidden;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            display: flex; flex-direction: column;
+        }
+
+        .slide.active {
+            opacity: 1; visibility: visible;
+            transform: translateY(0);
+            z-index: 10;
+        }
+
+        /* --- 排版规范 --- */
+        h1 {
+            font-family: var(--font-serif); font-size: 4rem;
+            color: var(--brand-color); margin-bottom: 1rem;
+            letter-spacing: -1px; line-height: 1.1;
+        }
+
+        h2 {
+            font-family: var(--font-serif); font-size: 2.2rem;
+            color: var(--brand-color); margin-bottom: 2rem;
+            position: relative; padding-bottom: 15px;
+        }
+        
+        h2::after {
+            content: ''; position: absolute; left: 0; bottom: 0;
+            width: 60px; height: 3px; background: var(--accent-color);
+        }
+
+        h3 {
+            font-family: var(--font-sans); font-weight: 600; font-size: 1.25rem;
+            color: var(--brand-color); margin-bottom: 10px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        p { font-size: 1.1rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 1.5rem; }
+
+        /* --- 列表设计 --- */
+        ul { list-style: none; padding: 0; }
+        li {
+            margin-bottom: 12px; padding-left: 25px; position: relative;
+            font-size: 1.1rem; color: var(--text-primary);
+        }
+        li::before {
+            content: ""; position: absolute; left: 0; top: 10px;
+            width: 6px; height: 6px; background: var(--accent-color);
+            border-radius: 50%; /* 圆点 */
+        }
+
+        /* --- 布局系统 --- */
+        .grid-2 {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px; height: 100%; align-items: start;
+        }
+        
+        .grid-3 {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px;
+        }
+
+        /* --- 组件库 --- */
+        
+        /* 1. 数据卡片 */
+        .stat-box {
+            background: var(--bg-accent); border-left: 4px solid var(--brand-color);
+            padding: 25px; margin-bottom: 20px;
+        }
+        .stat-number {
+            font-family: var(--font-serif); font-size: 3rem; font-weight: 700;
+            color: var(--brand-color); display: block; line-height: 1; margin-bottom: 10px;
+        }
+        .stat-label { font-size: 0.9rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px; }
+
+        /* 2. 引用块 */
+        .quote-box {
+            font-family: var(--font-serif); font-style: italic; font-size: 1.5rem;
+            color: var(--text-primary); border-left: 2px solid var(--accent-color);
+            padding-left: 30px; margin: 30px 0;
+        }
+
+        /* 3. 图片占位 (极简风) */
+        .img-placeholder {
+            width: 100%; height: 300px;
+            background-color: var(--bg-accent);
+            border: 1px solid var(--border-line);
+            display: flex; justify-content: center; align-items: center;
+            color: var(--text-secondary); font-size: 0.9rem;
+        }
+
+        /* --- 封面特殊样式 --- */
+        .title-slide { justify-content: center; text-align: left; }
+        .title-meta { margin-top: 40px; display: flex; gap: 40px; font-size: 0.95rem; color: var(--text-secondary); }
+        .title-meta strong { display: block; color: var(--brand-color); margin-bottom: 5px; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;}
+
+        /* --- 进度条 --- */
+        .progress-line {
+            position: absolute; bottom: 0; left: 0; height: 4px;
+            background: var(--brand-color); width: 0%; transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar"></div>
+    <div class="progress-line" id="progress"></div>
+
+    <!-- 幻灯片内容区域 -->
+    <div class="slide-container" id="slide-root">
+
+        <!-- Slide 1: Cover -->
+        <div class="slide active title-slide">
+            <h3 style="color: var(--accent-color);">Quarterly Report</h3>
+            <h1>Strategic Analysis &<br>Future Outlook</h1>
+            <div class="title-meta">
+                <div>
+                    <strong>Presenter</strong>
+                    Alex Chen
+                </div>
+                <div>
+                    <strong>Date</strong>
+                    November 2023
+                </div>
+                <div>
+                    <strong>Department</strong>
+                    Product Strategy
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Two Column Text -->
+        <div class="slide">
+            <h2>Executive Summary</h2>
+            <div class="grid-2">
+                <div>
+                    <p>The market landscape has shifted significantly over the past quarter. Our primary focus must pivot from <strong>user acquisition</strong> to <strong>retention efficiency</strong>.</p>
+                    <div class="quote-box">
+                        "Efficiency is doing things right; effectiveness is doing the right things."
+                    </div>
+                </div>
+                <div>
+                    <h3>Key Objectives</h3>
+                    <ul>
+                        <li>Increase Q4 retention by 15%.</li>
+                        <li>Optimize cloud infrastructure costs.</li>
+                        <li>Launch the new API v2.0 beta.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Data Visualization Style -->
+        <div class="slide">
+            <h2>Performance Metrics</h2>
+            <p>A breakdown of our core KPIs shows strong growth in the enterprise sector.</p>
+            <div class="grid-3">
+                <div class="stat-box">
+                    <span class="stat-number">42%</span>
+                    <span class="stat-label">YoY Growth</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">1.2M</span>
+                    <span class="stat-label">Active Users</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">99.9%</span>
+                    <span class="stat-label">Uptime</span>
+                </div>
+            </div>
+            <div style="margin-top: 30px;" class="img-placeholder">
+                [Chart: Monthly Revenue Trend]
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 页脚固定信息 -->
+    <div class="footer-bar">
+        <span>CONFIDENTIAL - INTERNAL USE ONLY</span>
+        <span id="page-indicator">01 / 03</span>
+    </div>
+
+    <script>
+        const slideRoot = document.getElementById('slide-root');
+        let slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+        const pageIndicator = document.getElementById('page-indicator');
+        let currentSlide = 0;
+
+        function updateSlide(index) {
+            slides = document.querySelectorAll('.slide');
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) slide.classList.add('active');
+            });
+            
+            // Update Progress
+            const progress = ((index + 1) / slides.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Update Footer Number
+            pageIndicator.innerText = `${(index + 1).toString().padStart(2, '0')} / ${slides.length.toString().padStart(2, '0')}`;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            slides = document.querySelectorAll('.slide');
+            if (['ArrowRight', ' ', 'Enter', 'PageDown'].includes(e.key)) {
+                if (currentSlide < slides.length - 1) currentSlide++;
+            } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+                if (currentSlide > 0) currentSlide--;
+            }
+            updateSlide(currentSlide);
+        });
+
+        // Initialize
+        updateSlide(0);
+    </script>
+</body>
+</html>
